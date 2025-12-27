@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>妈妈 生日快乐 - 蛋糕烟花秀</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", serif;
+            overflow: hidden;
+            background-color: #f5f0ff;
+        }
+
+        /* 初始点击页面样式 */
+        .enter-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #ffe6f2, #f5f0ff);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 30;
+            cursor: pointer;
+            transition: opacity 0.8s;
+        }
+
+        .enter-btn {
+            font-size: 28px;
+            color: #ff5252;
+            padding: 15px 40px;
+            border: 4px solid #ff5252;
+            border-radius: 50px;
+            background: #fff;
+            box-shadow: 0 0 20px #ffb3c1;
+            transition: transform 0.3s;
+        }
+
+        .enter-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .enter-tip {
+            margin-top: 20px;
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* 蛋糕制作页面样式 */
+        .cake-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s;
+        }
+
+        .cake {
+            position: relative;
+            width: 200px;
+            height: 220px;
+            margin-bottom: 30px;
+        }
+
+        .cake-bottom {
+            width: 200px;
+            height: 80px;
+            background: #ffd6e0;
+            border-radius: 10px 10px 0 0;
+            position: absolute;
+            bottom: 0;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: rise 2s forwards 0.5s;
+        }
+
+        .cake-middle {
+            width: 160px;
+            height: 70px;
+            background: #ffb3c1;
+            border-radius: 10px 10px 0 0;
+            position: absolute;
+            bottom: 70px;
+            left: 20px;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: rise 2s forwards 1.5s;
+        }
+
+        .cake-top {
+            width: 120px;
+            height: 50px;
+            background: #ff8fa3;
+            border-radius: 10px 10px 0 0;
+            position: absolute;
+            bottom: 130px;
+            left: 40px;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: rise 2s forwards 2.5s;
+        }
+
+        .cream {
+            width: 220px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -10px;
+            left: -10px;
+            opacity: 0;
+            animation: show 2s forwards 3.5s;
+        }
+
+        .candle {
+            width: 10px;
+            height: 30px;
+            background: #ff5252;
+            position: absolute;
+            bottom: 180px;
+            left: 95px;
+            border-radius: 5px;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: rise 2s forwards 4.5s;
+        }
+
+        .flame {
+            width: 15px;
+            height: 25px;
+            background: #ffcc00;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            bottom: 210px;
+            left: 92px;
+            opacity: 0;
+            animation: flame 1s infinite alternate 5.5s, show 2s forwards 5.5s;
+            transform-origin: bottom center;
+        }
+
+        .cake-wish {
+            font-size: 24px;
+            color: #ff5252;
+            font-weight: bold;
+            opacity: 0;
+            animation: fadeIn 2s forwards 6s;
+        }
+
+        /* 烟花画布样式 - 必须存在 */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 10;
+            display: none;
+        }
+
+        /* 动画关键帧 */
+        @keyframes rise {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes show {
+            to { opacity: 1; }
+        }
+        @keyframes flame {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        .hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 初始点击页面 -->
+    <div class="enter-page" onclick="startShow()">
+        <div class="enter-btn">点击开启</div>
+        <div class="enter-tip">猜猜是什么</div>
+    </div>
+
+    <!-- 蛋糕制作页面 -->
+    <div class="cake-page">
+        <div class="cake">
+            <div class="cream"></div>
+            <div class="cake-bottom"></div>
+            <div class="cake-middle"></div>
+            <div class="cake-top"></div>
+            <div class="candle"></div>
+            <div class="flame"></div>
+        </div>
+        <div class="cake-wish">妈妈 生日快乐 🎂</div>
+    </div>
+
+    <!-- 烟花画布标签 - 已补全，关键位置 -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <script>
+        // 启动流程
+        function startShow() {
+            document.querySelector('.enter-page').classList.add('hide');
+            const cakePage = document.querySelector('.cake-page');
+            cakePage.style.opacity = '1';
+            cakePage.style.pointerEvents = 'all';
+            
+            // 蛋糕7秒后切换烟花
+            setTimeout(() => {
+                cakePage.classList.add('hide');
+                initFireworks(); // 调用烟花函数
+            }, 7000);
+        }
+
+        // 烟花核心函数 - 完整无缺失
+        function initFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.style.display = 'block';
+
+            const random = (min, max) => Math.random() * (max - min) + min;
+
+            class Particle {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                    this.speed = random(2, 6);
+                    this.angle = random(0, Math.PI * 2);
+                    this.gravity = 0.06;
+                    this.vx = Math.cos(this.angle) * this.speed;
+                    this.vy = Math.sin(this.angle) * this.speed;
+                    this.alpha = 1;
+                    this.decay = random(0.008, 0.012);
+                    this.color = ['#ff3366', '#ff99cc', '#ffcc00', '#ffffff', '#ff6699'][Math.floor(random(0, 5))];
+                }
+                update() {
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.alpha -= this.decay;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            let particles = [];
+            function createFirework() {
+                const x = random(50, canvas.width - 50);
+                const y = random(50, canvas.height - 100);
+                for (let i = 0; i < 100; i++) {
+                    particles.push(new Particle(x, y));
+                }
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                ctx.fillStyle = 'rgba(245, 240, 255, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                particles = particles.filter(p => p.alpha > 0);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+            }
+
+            setInterval(createFirework, 500);
+            animate();
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+    </script>
+</body>
+</html>
